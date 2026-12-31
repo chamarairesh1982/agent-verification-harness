@@ -54,7 +54,7 @@ def build_container_argv(
         "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--user=65534:65534", "--pids-limit", str(limits.pids),
         "--memory", f"{limits.memory_mb}m", "--cpus", str(limits.cpus),
-        "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=16m",
+        "--tmpfs", "/run:rw,noexec,nosuid,nodev,size=16m",
         "--mount", f"type=bind,source={workspace},target=/workspace,readonly",
         "--workdir", "/workspace", "--entrypoint", "/usr/bin/python3",
         image, "-I", "-B", "-c", "print('sandbox policy smoke test')",
