@@ -20,7 +20,7 @@ def test_restrictive_argv(tmp_path):
                  "--security-opt=no-new-privileges", "--rm", "--pids-limit",
                  "--memory", "--cpus"):
         assert item in argv
-    assert "ALL" in argv
+    assert "--cap-drop=ALL" in argv
     assert "--privileged" not in argv
     assert "--env" not in argv
     assert "--device" not in argv
