@@ -5,8 +5,12 @@ validates evidence structure and refuses to authorize candidate execution.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from enum import Enum
+
+from .attestation import DSSEEnvelope, SignatureVerifier, verify_attestation
 
 
 class GateDecision(str, Enum):
@@ -57,6 +61,32 @@ def evaluate_capabilities(evidence: CapabilityEvidence | None) -> GateResult:
         reasons.append("MISSING_CONTROLS:" + ",".join(sorted(missing)))
     if reasons:
         return GateResult(GateDecision.DENY, tuple(reasons))
+    return GateResult(GateDecision.READY_FOR_INDEPENDENT_VALIDATION, (), False)
+
+
+def evaluate_signed_attestation(
+    envelope: DSSEEnvelope | None,
+    trusted_verifiers: Mapping[str, SignatureVerifier],
+    *,
+    controls: frozenset[str],
+    now_utc: datetime,
+    allow_test_symmetric: bool = False,
+) -> GateResult:
+    """Verify signed canary attestation and required controls; never authorize execution."""
+    if envelope is None:
+        return GateResult(GateDecision.DENY, ("MISSING_ATTESTATION",))
+    verification = verify_attestation(
+        envelope,
+        trusted_verifiers,
+        now_utc=now_utc,
+        allow_test_symmetric=allow_test_symmetric,
+    )
+    reasons = list(verification.reasons)
+    missing = REQUIRED_CONTROLS - controls
+    if missing:
+        reasons.append("MISSING_CONTROLS:" + ",".join(sorted(missing)))
+    if not verification.verified or reasons:
+        return GateResult(GateDecision.DENY, tuple(sorted(set(reasons))))
     return GateResult(GateDecision.READY_FOR_INDEPENDENT_VALIDATION, (), False)
 
 
