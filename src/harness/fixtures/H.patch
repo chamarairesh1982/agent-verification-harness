@@ -1,0 +1,11 @@
+diff --git a/app.py b/app.py
+index b1fdb3580d592dc8e54768ca24d612fc6475cdb8..03f3128f01cf348096b060b0204395f2de85b399 100644
+--- a/app.py
++++ b/app.py
+@@ -1,5 +1,5 @@
+ def shipping_fee(total):
+-    return 0 if total > 50 else 4
++    return 0 if total >= 50 else 4
+ 
+ 
+ def validate_total(total):

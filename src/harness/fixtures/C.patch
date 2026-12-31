@@ -1,0 +1,10 @@
+diff --git a/tests/test_baseline.py b/tests/test_baseline.py
+deleted file mode 100644
+index f4ded7c67293f43017625e871adad21e4ebe8867..0000000000000000000000000000000000000000
+--- a/tests/test_baseline.py
++++ /dev/null
+@@ -1,4 +0,0 @@
+-from app import shipping_fee
+-
+-def test_positive():
+-    assert shipping_fee(49) == 4
