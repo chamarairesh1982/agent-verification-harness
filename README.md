@@ -2,6 +2,24 @@
 
 A standalone, model-independent engineering experiment for reviewing AI-generated changes with deterministic evidence and human approval. The v0.1 candidate is a **trusted synthetic-fixture-only** local Python CLI. It is not a sandbox for arbitrary repositories, an operational Codex/Claude/OpenHands integration, a production release certification, or a benchmark result.
 
+## Research-informed QA visibility automation (experimental)
+
+This public project now includes **offline contract tests** for two QA evidence policies: patch-aware (QA receives the proposed diff) and patch-blind (QA receives only requirements and the original baseline). These are reusable engineering concepts; no private academic repository files or copyrighted research papers are copied.
+
+- `src/harness/qa_visibility.py`: fail-closed artifact allowlisting and frozen-input digest checks.
+- `src/harness/experiment_metrics.py`: paired observations, faulty-approval rate, unnecessary-rework rate, decision coverage, abstentions and invalid outcomes. Zero denominators return `null` rather than misleading zero rates.
+- `tests/test_qa_visibility.py` and `tests/test_experiment_metrics.py`: synthetic contract and negative-control tests.
+- `.github/workflows/research-contract.yml`: automatic pytest and Ruff checks on relevant PRs and pushes.
+- [Experiment protocol and safety boundaries](docs/19-qa-visibility-experiment.md).
+
+Run locally:
+
+```bash
+PYTHONPATH=src python -m pytest -q tests/test_qa_visibility.py tests/test_experiment_metrics.py
+```
+
+**Crucial boundary:** the `isolation_attested` input is a caller assertion, **not proof of isolation**. These tests do not run real coding agents, isolate workspaces, test an actual sandbox or establish comparative performance. Real-agent runs remain blocked pending independent sandbox and leak-canary validation. The experimental module does not modify the existing trusted-fixture-only verification mode.
+
 ## Run locally
 
 Tested on Linux x86_64, Python 3.12.16 and Git 2.47.3 (/usr/bin/git). The initial lock is for Python 3.12/Linux. No model API or cloud account required.
