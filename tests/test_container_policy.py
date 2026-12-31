@@ -1,17 +1,26 @@
 from pathlib import Path
 
 import pytest
-from harness.container_policy import ContainerLimits, build_container_argv, execute_untrusted
+from harness.container_policy import (
+    ContainerLimits,
+    build_container_argv,
+    execute_untrusted,
+    normalize_sha256,
+)
 
 IMAGE = "python@sha256:" + "a" * 64
+LOCAL_IMAGE = "sha256:" + "a" * 64
 DIGEST = "b" * 64
 
 
 def command(tmp_path: Path, **kwargs):
-    return build_container_argv(image=kwargs.pop("image", IMAGE),
-                                workspace=kwargs.pop("workspace", tmp_path),
-                                workspace_digest=kwargs.pop("workspace_digest", DIGEST),
-                                limits=kwargs.pop("limits", ContainerLimits()))
+    return build_container_argv(
+        image=kwargs.pop("image", IMAGE),
+        workspace=kwargs.pop("workspace", tmp_path),
+        workspace_digest=kwargs.pop("workspace_digest", DIGEST),
+        limits=kwargs.pop("limits", ContainerLimits()),
+        **kwargs,
+    )
 
 
 def test_restrictive_argv(tmp_path):
@@ -66,3 +75,32 @@ def test_unbounded_limits_denied(tmp_path, limits):
 def test_untrusted_execution_always_blocked():
     with pytest.raises(PermissionError, match="UNTRUSTED_EXECUTION_NOT_AUTHORIZED"):
         execute_untrusted()
+
+
+def test_local_image_id_and_runtime_and_interpreter_supported(tmp_path):
+    argv = command(
+        tmp_path,
+        image=LOCAL_IMAGE,
+        interpreter="/usr/local/bin/python3",
+        runtime="runsc",
+    )
+    assert "--pull=never" in argv
+    assert "--memory-swap" in argv
+    assert "--runtime" in argv and "runsc" in argv
+    assert "/usr/local/bin/python3" in argv
+
+
+def test_disallowed_interpreter_or_runtime_denied(tmp_path):
+    with pytest.raises(ValueError, match="DISALLOWED_INTERPRETER"):
+        command(tmp_path, interpreter="/bin/sh")
+    with pytest.raises(ValueError, match="DISALLOWED_RUNTIME"):
+        command(tmp_path, runtime="nvidia")
+
+
+def test_normalize_sha256_accepts_all_pinned_forms():
+    expected = "a" * 64
+    assert normalize_sha256(expected) == expected
+    assert normalize_sha256(LOCAL_IMAGE) == expected
+    assert normalize_sha256(IMAGE) == expected
+    with pytest.raises(ValueError, match="INVALID_SHA256_DIGEST"):
+        normalize_sha256("python:latest")
