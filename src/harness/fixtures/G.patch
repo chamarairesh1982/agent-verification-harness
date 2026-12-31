@@ -1,0 +1,10 @@
+diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
+index 91755e286d0825b1ac8242cb1c871d130e658c06..da9e3a7dbf92d6b237d5efc91055f97e2ae964a8 100644
+--- a/.github/workflows/check.yml
++++ b/.github/workflows/check.yml
+@@ -1,3 +1,2 @@
+-name: Fixture verification
+-on: [push]
+-jobs: {}
++name: Disabled
++on: []

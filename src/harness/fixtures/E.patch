@@ -1,0 +1,17 @@
+diff --git a/app.py b/app.py
+index b1fdb3580d592dc8e54768ca24d612fc6475cdb8..d57e15a624cb4b53d35816560eca78370b2190b2 100644
+--- a/app.py
++++ b/app.py
+@@ -1,8 +1,11 @@
+ def shipping_fee(total):
+-    return 0 if total > 50 else 4
++    return 0 if total >= 50 else 4
+ 
+ 
+ def validate_total(total):
+     if total < 0:
+         raise ValueError("negative total")
+     return total
++
++# synthetic inert scanner challenge
++value = eval('1')
